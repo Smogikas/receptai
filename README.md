@@ -29,6 +29,6 @@ arba įklijuokite nuorodą puslapyje ⚙ Nustatymai. Lentelė turi būti bendrin
 | `Gaminimas` | `recepto_id`, `dalis`, `tipas` (`žingsnis` / `pastaba`), `tekstas` |
 
 Dalis, kurios pavadinime yra „(2 … variantas)“ arba „nebūtina“, pirkinių sąraše iš pradžių būna išjungta.
-`nuotrauka_pjuvis` – torto pjūvis su sluoksniais (pagrindinė nuotrauka: rodoma sąraše ir pirma recepte), `nuotrauka` – viso torto vaizdas; recepte nuotraukos keičiasi automatiškai, visada rodoma visa nuotrauka (be apkarpymo). Tinka bet kokia https nuoroda arba Google Drive failo nuoroda (failas turi būti bendrinamas), galima kelios nuorodos, atskirtos tarpu.
+`nuotrauka_pjuvis` – torto pjūvis su sluoksniais (pagrindinė nuotrauka: rodoma sąraše ir pirma recepte), `nuotrauka` – viso torto vaizdas; recepte nuotraukos keičiasi automatiškai, pjūvis užpildo rėmelį (centruotas), viso torto nuotrauka niekada neapkarpoma – jei netelpa, rodoma visa ant išblukinto fono. Tinka bet kokia https nuoroda arba Google Drive failo nuoroda (failas turi būti bendrinamas), galima kelios nuorodos, atskirtos tarpu.
 
 Svetainė – keli statiniai failai (`index.html`, `style.css`, `app.js`), be jokių priklausomybių.

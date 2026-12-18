@@ -262,14 +262,27 @@
     : '');
 
   /* ---------------- views ---------------- */
+  /* Photo framing. Frames are 4:5. A cut view fills the frame (centred) unless that would
+   * trim more than 35 % of it; a whole-cake photo is never trimmed by more than 8 % – otherwise it is
+   * shown whole on a blurred copy of itself. */
+  const FRAME = 4 / 5;
+  window.__fit = (img) => {
+    const box = img.parentNode;
+    if (!box || !img.naturalWidth) return;
+    const r = (img.naturalWidth / img.naturalHeight) / FRAME;
+    const trim = 1 - Math.min(r, 1 / r);
+    box.classList.toggle('fit', trim > (box.dataset.kind === 'full' ? 0.08 : 0.35));
+  };
   function pic(src, alt, opts = {}) {
     const lazy = opts.lazy ? ' loading="lazy"' : '';
-    const attrs = opts.label ? ` data-label="${esc(opts.label)}"` : '';
-    return `<div class="pic${opts.active ? ' active' : ''}"${attrs}><img class="bg" src="${esc(src)}" alt="" aria-hidden="true"${lazy}><img class="fg" src="${esc(src)}" alt="${esc(alt)}"${lazy} onerror="this.parentNode.remove()"></div>`;
+    let attrs = opts.label ? ` data-label="${esc(opts.label)}"` : '';
+    if (opts.kind) attrs += ` data-kind="${opts.kind}"`;
+    return `<div class="pic${opts.active ? ' active' : ''}"${attrs}><img class="bg" src="${esc(src)}" alt="" aria-hidden="true"${lazy}><img class="fg" src="${esc(src)}" alt="${esc(alt)}"${lazy} onload="__fit(this)" onerror="this.parentNode.remove()"></div>`;
   }
+  const kindOf = (label) => (label === 'Visas tortas' ? 'full' : 'cut');
   function photoBox(rec, eager) {
     const letter = esc((rec.sortKey || rec.name).charAt(0).toUpperCase());
-    const img = rec.photo ? pic(rec.photo, '', { lazy: !eager }) : '';
+    const img = rec.photo ? pic(rec.photo, '', { lazy: !eager, kind: kindOf(rec.photos[0].label) }) : '';
     return `<div class="card-photo"><span class="monogram" aria-hidden="true">${letter}</span>${img}</div>`;
   }
 
@@ -279,7 +292,7 @@
     const letter = esc((rec.sortKey || rec.name).charAt(0).toUpperCase());
     return `<div class="card-photo slides" data-slides data-i="0">
       <span class="monogram" aria-hidden="true">${letter}</span>
-      ${ps.map((p, i) => pic(p.src, rec.name + ' – ' + p.label, { label: p.label, active: i === 0 })).join('')}
+      ${ps.map((p, i) => pic(p.src, rec.name + ' – ' + p.label, { label: p.label, kind: kindOf(p.label), active: i === 0 })).join('')}
       <span class="photo-label" aria-hidden="true">${esc(ps[0].label)}</span>
       <div class="dots">${ps.map((p, i) => `<button data-action="slide" data-i="${i}" aria-label="Rodyti: ${esc(p.label)}" aria-pressed="${i === 0}"></button>`).join('')}</div>
     </div>`;
