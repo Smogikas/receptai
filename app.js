@@ -125,8 +125,8 @@
         source: str(r.saltinis),
         desc: str(r.aprasymas),
         photos: [
-          ...splitLinks(r.nuotrauka).map((src) => ({ src, label: 'Visas tortas' })),
           ...splitLinks(r.nuotrauka_pjuvis).map((src) => ({ src, label: 'Pjūvis' })),
+          ...splitLinks(r.nuotrauka).map((src) => ({ src, label: 'Visas tortas' })),
         ],
         ings: [], steps: [], parts: [],
       });
@@ -262,9 +262,14 @@
     : '');
 
   /* ---------------- views ---------------- */
+  function pic(src, alt, opts = {}) {
+    const lazy = opts.lazy ? ' loading="lazy"' : '';
+    const attrs = opts.label ? ` data-label="${esc(opts.label)}"` : '';
+    return `<div class="pic${opts.active ? ' active' : ''}"${attrs}><img class="bg" src="${esc(src)}" alt="" aria-hidden="true"${lazy}><img class="fg" src="${esc(src)}" alt="${esc(alt)}"${lazy} onerror="this.parentNode.remove()"></div>`;
+  }
   function photoBox(rec, eager) {
     const letter = esc((rec.sortKey || rec.name).charAt(0).toUpperCase());
-    const img = rec.photo ? `<img src="${esc(rec.photo)}" alt="" ${eager ? '' : 'loading="lazy"'} onerror="this.remove()">` : '';
+    const img = rec.photo ? pic(rec.photo, '', { lazy: !eager }) : '';
     return `<div class="card-photo"><span class="monogram" aria-hidden="true">${letter}</span>${img}</div>`;
   }
 
@@ -274,7 +279,7 @@
     const letter = esc((rec.sortKey || rec.name).charAt(0).toUpperCase());
     return `<div class="card-photo slides" data-slides data-i="0">
       <span class="monogram" aria-hidden="true">${letter}</span>
-      ${ps.map((p, i) => `<img src="${esc(p.src)}" alt="${esc(rec.name + ' – ' + p.label)}" data-label="${esc(p.label)}"${i === 0 ? ' class="active"' : ''} onerror="this.remove()">`).join('')}
+      ${ps.map((p, i) => pic(p.src, rec.name + ' – ' + p.label, { label: p.label, active: i === 0 })).join('')}
       <span class="photo-label" aria-hidden="true">${esc(ps[0].label)}</span>
       <div class="dots">${ps.map((p, i) => `<button data-action="slide" data-i="${i}" aria-label="Rodyti: ${esc(p.label)}" aria-pressed="${i === 0}"></button>`).join('')}</div>
     </div>`;
@@ -283,7 +288,7 @@
   let slideTimer = null;
   function stopSlides() { clearInterval(slideTimer); slideTimer = null; }
   function showSlide(el, i) {
-    const imgs = [...el.querySelectorAll('img')];
+    const imgs = [...el.querySelectorAll('.pic')];
     const n = imgs.length;
     if (!n) return;
     i = ((i % n) + n) % n;
