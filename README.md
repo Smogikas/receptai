@@ -24,11 +24,11 @@ arba įklijuokite nuorodą puslapyje ⚙ Nustatymai. Lentelė turi būti bendrin
 
 | Lapas | Stulpeliai |
 |---|---|
-| `Receptai` | `id`, `pavadinimas`, `dydis`, `skersmuo_cm`, `aprasymas`, `saltinis`, `nuotrauka` |
+| `Receptai` | `id`, `pavadinimas`, `dydis`, `skersmuo_cm`, `aprasymas`, `saltinis`, `nuotrauka`, `nuotrauka_pjuvis` |
 | `Ingredientai` | `recepto_id`, `dalis`, `kiekis`, `kiekis_iki`, `vienetas`, `ingredientas`, `preke`, `pastaba` |
 | `Gaminimas` | `recepto_id`, `dalis`, `tipas` (`žingsnis` / `pastaba`), `tekstas` |
 
 Dalis, kurios pavadinime yra „(2 … variantas)“ arba „nebūtina“, pirkinių sąraše iš pradžių būna išjungta.
-`nuotrauka` gali būti bet kokia https nuoroda arba Google Drive failo nuoroda (failas turi būti bendrinamas).
+`nuotrauka` – viso torto vaizdas (rodomas sąraše ir recepte), `nuotrauka_pjuvis` – torto pjūvis; recepte nuotraukos keičiasi automatiškai. Tinka bet kokia https nuoroda arba Google Drive failo nuoroda (failas turi būti bendrinamas), galima kelios nuorodos, atskirtos tarpu.
 
 Svetainė – keli statiniai failai (`index.html`, `style.css`, `app.js`), be jokių priklausomybių.

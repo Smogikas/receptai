@@ -97,6 +97,8 @@
     return /^https:\/\//.test(u) ? u : '';
   }
 
+  const splitLinks = (v) => [...new Set(str(v).split(/[\s,]+/).map(photoUrl).filter(Boolean))];
+
   function mergeOrder(base, extra) {
     const out = base.slice();
     let last = -1;
@@ -122,7 +124,10 @@
         size: str(r.dydis),
         source: str(r.saltinis),
         desc: str(r.aprasymas),
-        photo: photoUrl(r.nuotrauka),
+        photos: [
+          ...splitLinks(r.nuotrauka).map((src) => ({ src, label: 'Visas tortas' })),
+          ...splitLinks(r.nuotrauka_pjuvis).map((src) => ({ src, label: 'Pjūvis' })),
+        ],
         ings: [], steps: [], parts: [],
       });
     }
@@ -153,6 +158,7 @@
         ings: rec.ings.filter((i) => i.part === name),
         steps: rec.steps.filter((s) => s.part === name),
       }));
+      rec.photo = rec.photos.length ? rec.photos[0].src : '';
       rec.sortKey = sortName(rec.name);
       rec.search = fold([rec.name, rec.desc, rec.source, ...rec.ings.map((i) => i.name + ' ' + i.item)].join(' '));
     }
@@ -262,6 +268,38 @@
     return `<div class="card-photo"><span class="monogram" aria-hidden="true">${letter}</span>${img}</div>`;
   }
 
+  function heroPhotos(rec) {
+    const ps = rec.photos;
+    if (ps.length <= 1) return photoBox(rec, true);
+    const letter = esc((rec.sortKey || rec.name).charAt(0).toUpperCase());
+    return `<div class="card-photo slides" data-slides data-i="0">
+      <span class="monogram" aria-hidden="true">${letter}</span>
+      ${ps.map((p, i) => `<img src="${esc(p.src)}" alt="${esc(rec.name + ' – ' + p.label)}" data-label="${esc(p.label)}"${i === 0 ? ' class="active"' : ''} onerror="this.remove()">`).join('')}
+      <span class="photo-label" aria-hidden="true">${esc(ps[0].label)}</span>
+      <div class="dots">${ps.map((p, i) => `<button data-action="slide" data-i="${i}" aria-label="Rodyti: ${esc(p.label)}" aria-pressed="${i === 0}"></button>`).join('')}</div>
+    </div>`;
+  }
+
+  let slideTimer = null;
+  function stopSlides() { clearInterval(slideTimer); slideTimer = null; }
+  function showSlide(el, i) {
+    const imgs = [...el.querySelectorAll('img')];
+    const n = imgs.length;
+    if (!n) return;
+    i = ((i % n) + n) % n;
+    imgs.forEach((im, k) => im.classList.toggle('active', k === i));
+    el.querySelectorAll('.dots button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    const lab = el.querySelector('.photo-label');
+    if (lab) lab.textContent = imgs[i].dataset.label || '';
+    el.dataset.i = String(i);
+  }
+  function startSlides() {
+    stopSlides();
+    const el = document.querySelector('[data-slides]');
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    slideTimer = setInterval(() => { if (!document.hidden && el.isConnected) showSlide(el, Number(el.dataset.i || 0) + 1); }, 4500);
+  }
+
   function renderSetup(message) {
     const id = getSheetId();
     $app.innerHTML = `<div class="wrap settings">
@@ -355,7 +393,7 @@
     document.title = rec.name + ' – Receptai';
     $app.innerHTML = `<div class="wrap">
       <section class="hero">
-        ${photoBox(rec, true)}
+        ${heroPhotos(rec)}
         <div>
           <p class="kicker">${esc(kicker)}</p>
           <h1>${esc(rec.name)}</h1>
@@ -384,6 +422,7 @@
       <div class="parts" id="parts">${partsHtml(rec)}</div>
       ${rec.source ? `<p class="source">Šaltinis: ${esc(rec.source)}</p>` : ''}
     </div>`;
+    startSlides();
   }
 
   /* ---------------- shopping sheet ---------------- */
@@ -633,6 +672,10 @@
         const bar = document.getElementById('tabs-bar');
         if (bar && bar.getBoundingClientRect().top < 0) window.scrollTo(0, window.scrollY + bar.getBoundingClientRect().top);
       } break;
+      case 'slide': {
+        const el = t.closest('[data-slides]');
+        if (el) { showSlide(el, Number(t.dataset.i)); startSlides(); }
+      } break;
       case 'shop': if (rec) openShop(rec); break;
       case 'cook': if (rec) openCook(rec, state.section[rec.id]); break;
       case 'close': closeOverlay(); break;
@@ -697,6 +740,7 @@
 
   /* ---------------- routing & loading ---------------- */
   function route() {
+    stopSlides();
     closeOverlay();
     const h = location.hash.replace(/^#\/?/, '');
     const [page, id] = h.split('/');
