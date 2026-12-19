@@ -288,6 +288,8 @@
     return Math.round(q * 10) / 10;
   }
   function fmtNum(q, unit) {
+    // Pinches like 0,1 a.š. would round to 0 with the quarter steps below, so keep them as decimals.
+    if (COUNT_UNITS.has(unit) && q > 0 && q < 0.25) return nf2.format(q);
     const r = roundQty(q, unit);
     if (COUNT_UNITS.has(unit)) {
       const w = Math.floor(r + 1e-9);
