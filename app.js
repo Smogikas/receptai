@@ -191,6 +191,7 @@
         source: str(r.saltinis),
         desc: str(r.aprasymas),
         weight: num(r.svoris_kg),
+        weightExact: /^pdf|recept/i.test(str(r.svoris_saltinis)),
         level: str(r.sudetingumas),
         type: str(r.tipas) || 'Tortai',
         tags: str(r.zymos).split(',').map((t) => t.trim()).filter(Boolean),
@@ -717,7 +718,9 @@
     const metaChips = [
       rec.level && `<span class="mchip">${esc(rec.level)}</span>`,
       rec.totalMin && `<span class="mchip">${ICON.clock}~${esc(fmtDuration(rec.totalMin))}</span>`,
-      rec.weight && `<span class="mchip">~${esc(nf.format(rec.weight))} kg</span>`,
+      rec.weight && (rec.weightExact
+        ? `<span class="mchip" title="Svoris nurodytas recepte">${esc(nf.format(rec.weight))} kg · pagal receptą</span>`
+        : `<span class="mchip est" title="Apytikslis svoris: apskaičiuotas iš ingredientų (minus ~10 %). Tikras gali skirtis.">≈ ${esc(nf.format(rec.weight))} kg · apytiksliai</span>`),
       ...rec.tags.map((t) => `<span class="mchip soft">${esc(t)}</span>`),
     ].filter(Boolean).join('');
     $app.innerHTML = `<div class="wrap">

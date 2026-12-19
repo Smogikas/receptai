@@ -280,6 +280,7 @@ main { outline: none; }
 .icon-btn.sm { width: 36px; height: 36px; color: var(--muted); }
 .mchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .mchip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 14px; background: #efe8de; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.mchip.est { background: transparent; border: 1.5px dashed #b5a691; color: #7a6f66; font-weight: 500; font-style: italic; }
 .mchip.soft { background: transparent; border: 1px solid var(--line-2); font-weight: 500; }
 .custom-qty.on { border-color: var(--ink); }
 .types { margin: 6px 0 2px; }
