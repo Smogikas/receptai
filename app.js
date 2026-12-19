@@ -412,6 +412,26 @@
 
   /* ---------------- timers ---------------- */
   const TIME_RE = /(\d+(?:[,.]\d+)?)(?:\s*[–-]\s*(\d+(?:[,.]\d+)?))?\s*(min|val|sek)[a-ząčęėįšųūž]*\.?/gi;
+  /* Links in step/note text (video lessons, author's documents) become clickable. Text around them still gets
+   * scaled amounts and timer buttons; links to this site open in the same tab. */
+  const URL_RE = /https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]]/g;
+  const SITE_RE = /^https:\/\/smogikas\.github\.io\/receptai\/?/;
+  function richText(text, m, label) {
+    const part = (t) => withTimers(scaleBraces(esc(t), m), label);
+    let out = '', last = 0;
+    for (const mt of String(text).matchAll(URL_RE)) {
+      const u = mt[0];
+      out += part(text.slice(last, mt.index));
+      if (SITE_RE.test(u)) {
+        out += `<a href="${esc(u.replace(SITE_RE, '') || '#/')}">${esc('atidaryti receptą')}</a>`;
+      } else {
+        const shown = u.replace(/^https?:\/\/(www\.)?/, '');
+        out += `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(shown.length > 48 ? shown.slice(0, 45) + '…' : shown)}</a>`;
+      }
+      last = mt.index + u.length;
+    }
+    return out + part(text.slice(last));
+  }
   function withTimers(escapedText, label) {
     return escapedText.replace(TIME_RE, (match, a, b, unit) => {
       const n = num(a);
@@ -625,10 +645,10 @@
     return `<ol class="steps">${steps.map((s) => {
       if (s.note) {
         const label = /^pastab/i.test(s.text) ? '' : '<b>Pastaba.</b> ';
-        return `<li><div class="callout">${label}${withTimers(scaleBraces(esc(s.text), m), partName)}</div></li>`;
+        return `<li><div class="callout">${label}${richText(s.text, m, partName)}</div></li>`;
       }
       n += 1;
-      return `<li class="step"><span class="num" aria-hidden="true">${n}</span><p><span class="sr-only">${n}. </span>${withTimers(scaleBraces(esc(s.text), m), partName)}</p></li>`;
+      return `<li class="step"><span class="num" aria-hidden="true">${n}</span><p><span class="sr-only">${n}. </span>${richText(s.text, m, partName)}</p></li>`;
     }).join('')}</ol>`;
   }
   function notesHtml(rec) {
@@ -1157,7 +1177,7 @@
         <div class="tabs" role="tablist" aria-label="Recepto dalys">${partsWithSteps.map(({ p, i }) => `<button class="tab" role="tab" data-action="cook-part" data-i="${i}" aria-selected="${i === it.pi}">${esc(p.name)}</button>`).join('')}</div>
         <p class="label" style="margin:18px 0 0">${esc(part.name)} · ${it.note ? 'pastaba' : 'žingsnis'} ${posInPart} iš ${inPart.length}</p>
         <div class="progress" aria-hidden="true"><div style="width:${((idx + 1) / items.length) * 100}%"></div></div>
-        <p class="cook-step${it.note ? ' is-note' : ''}" aria-live="polite">${withTimers(scaleBraces(esc(it.text), m), part.name)}</p>
+        <p class="cook-step${it.note ? ' is-note' : ''}" aria-live="polite">${richText(it.text, m, part.name)}</p>
         ${part.ings.length ? `<details class="cook-ings" ${posInPart === 1 ? 'open' : ''}><summary>Šios dalies ingredientai${m !== 1 ? ' (×' + fmtMult(m) + ')' : ''}</summary>${ingList(part.ings, m)}</details>` : ''}
       </div>
       <div class="cook-foot">

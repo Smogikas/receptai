@@ -408,3 +408,6 @@ body:has(.overlay) .timers { right: auto; left: 12px; }
   .chips.types::-webkit-scrollbar, .chips.filters::-webkit-scrollbar { display: none; }
   .chips.types .chip, .chips.filters .chip { flex: 0 0 auto; white-space: nowrap; }
 }
+
+/* links inside steps and notes */
+.step a, .callout a, .cook-step a { color: var(--accent, #8c1c2c); text-decoration: underline; overflow-wrap: anywhere; }
