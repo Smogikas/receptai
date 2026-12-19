@@ -26,7 +26,7 @@ arba įklijuokite nuorodą puslapyje ⚙ Nustatymai. Lentelė turi būti bendrin
 
 | Lapas | Stulpeliai |
 |---|---|
-| `Receptai` | `id`, `pavadinimas`, `dydis`, `skersmuo_cm`, `aprasymas`, `saltinis`, `nuotrauka`, `nuotrauka_pjuvis`, `svoris_kg`, `sudetingumas`, `zymos`, `megstamas` |
+| `Receptai` | `id`, `pavadinimas`, `dydis`, `skersmuo_cm`, `aprasymas`, `saltinis`, `nuotrauka`, `nuotrauka_pjuvis`, `svoris_kg`, `sudetingumas`, `zymos`, `megstamas`, `tipas` (`Tortai` / `Sūrio pyragai` / `Keksiukai ir pyragaičiai` / `Glazūros`; tuščia = Tortai) |
 | `Planas` | `recepto_id`, `etapas`, `darbas_min`, `laukti_min`, `laukimas` |
 | `Prekės` | `preke`, `skyrius`, `pakuote_kiekis`, `pakuote_vienetas`, `pakuote_pavadinimas` |
 | `Mano pastabos` | `recepto_id`, `data`, `tekstas`, `id` (pildoma iš svetainės) |

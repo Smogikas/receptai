@@ -24,7 +24,7 @@
   const $app = document.getElementById('app');
   const $toast = document.getElementById('toast');
   const state = {
-    data: null, q: '', filter: '', mult: {}, kg: {}, section: {}, wake: null, wakeWanted: false,
+    data: null, q: '', filter: '', type: '', mult: {}, kg: {}, section: {}, wake: null, wakeWanted: false,
     overlay: null, cook: null, preview: null, busy: false,
   };
 
@@ -192,6 +192,7 @@
         desc: str(r.aprasymas),
         weight: num(r.svoris_kg),
         level: str(r.sudetingumas),
+        type: str(r.tipas) || 'Tortai',
         tags: str(r.zymos).split(',').map((t) => t.trim()).filter(Boolean),
         favSheet: /^(taip|1|true|yes|x)$/i.test(str(r.megstamas)),
         photos: [
@@ -563,20 +564,34 @@
     if (r.totalMin) bits.push('~' + fmtDuration(r.totalMin));
     return bits.length ? bits.join(' · ') : r.size;
   }
+  const TYPE_ORDER = ['Tortai', 'Sūrio pyragai', 'Keksiukai ir pyragaičiai', 'Glazūros'];
+  const inType = (r) => !state.type || r.type === state.type;
   function renderHome() {
     if (!state.data) return;
-    const list = state.data.recipes;
+    const all = state.data.recipes;
+    const typeCount = new Map();
+    all.forEach((r) => typeCount.set(r.type, (typeCount.get(r.type) || 0) + 1));
+    const types = [...typeCount.keys()].sort((a, b) => {
+      const ia = TYPE_ORDER.indexOf(a), ib = TYPE_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || collator.compare(a, b);
+    });
+    if (state.type && !typeCount.has(state.type)) state.type = '';
+    const list = all.filter(inType);
     const tagCount = new Map();
     list.forEach((r) => r.tags.forEach((t) => tagCount.set(t, (tagCount.get(t) || 0) + 1)));
     const tags = [...tagCount].sort((a, b) => b[1] - a[1] || collator.compare(a[0], b[0])).map(([t]) => t);
+    if (state.filter && state.filter !== '*' && !tagCount.has(state.filter)) state.filter = '';
     const chip = (val, label) => `<button class="chip filter" data-action="filter" data-v="${esc(val)}" aria-pressed="${state.filter === val}">${label}</button>`;
+    const tchip = (val, label, n) => `<button class="chip type" data-action="type" data-v="${esc(val)}" aria-pressed="${state.type === val}">${label}<span class="n">${n}</span></button>`;
+    const title = state.type === 'Tortai' ? 'Mūsų tortai' : state.type || 'Mūsų receptai';
     $app.innerHTML = `<div class="wrap">
       <div class="home-head">
-        <div><h1>Mūsų tortai</h1><p>${list.length} ${plural(list.length, 'receptas', 'receptai', 'receptų')}</p></div>
+        <div><h1>${esc(title)}</h1><p>${list.length} ${plural(list.length, 'receptas', 'receptai', 'receptų')}</p></div>
         <label class="search">${ICON.search}<span class="sr-only">Ieškoti</span>
-          <input type="search" data-input="q" placeholder="Ieškoti torto ar produkto…" value="${esc(state.q)}"></label>
+          <input type="search" data-input="q" placeholder="Ieškoti recepto ar produkto…" value="${esc(state.q)}"></label>
       </div>
-      <div class="chips filters" role="group" aria-label="Filtras">${chip('', 'Visi')}${chip('*', '★ Mėgstami')}${tags.map((t) => chip(t, esc(t))).join('')}</div>
+      ${types.length > 1 ? `<div class="chips types" role="group" aria-label="Rūšis">${tchip('', 'Visi', all.length)}${types.map((t) => tchip(t, esc(t), typeCount.get(t))).join('')}</div>` : ''}
+      <div class="chips filters" role="group" aria-label="Filtras">${chip('', 'Visos žymos')}${chip('*', '★ Mėgstami')}${tags.map((t) => chip(t, esc(t))).join('')}</div>
       <div class="grid" id="grid"></div>
     </div>`;
     renderGrid();
@@ -585,7 +600,7 @@
     const grid = document.getElementById('grid');
     if (!grid) return;
     const words = fold(state.q).split(/\s+/).filter(Boolean);
-    const list = state.data.recipes.filter((r) => words.every((w) => r.search.includes(w))
+    const list = state.data.recipes.filter((r) => inType(r) && words.every((w) => r.search.includes(w))
       && (!state.filter || (state.filter === '*' ? isFav(r) : r.tags.includes(state.filter))));
     grid.innerHTML = list.length ? list.map((r) => `
       <a class="card" href="#/r/${encodeURIComponent(r.id)}">
@@ -593,7 +608,7 @@
         <p class="kicker">${esc(cardMeta(r))}</p>
         <h2>${esc(r.name)}</h2>
         ${r.desc ? `<p class="desc">${esc(r.desc)}</p>` : ''}
-      </a>`).join('') : `<p class="empty" style="grid-column:1/-1">${state.filter === '*' ? 'Dar nėra mėgstamų tortų – pažymėkite žvaigždute recepto puslapyje.' : 'Nieko nerasta.'}</p>`;
+      </a>`).join('') : `<p class="empty" style="grid-column:1/-1">${state.filter === '*' ? 'Dar nėra mėgstamų receptų – pažymėkite žvaigždute recepto puslapyje.' : 'Nieko nerasta.'}</p>`;
   }
 
   /* ---------------- recipe ---------------- */
@@ -1188,6 +1203,7 @@
         if (bar && bar.getBoundingClientRect().top < 0) window.scrollTo(0, window.scrollY + bar.getBoundingClientRect().top);
       } break;
       case 'slide': { const el = t.closest('[data-slides]'); if (el) { showSlide(el, Number(t.dataset.i)); startSlides(); } } break;
+      case 'type': state.type = t.dataset.v; renderHome(); break;
       case 'filter': state.filter = t.dataset.v; document.querySelectorAll('[data-action="filter"]').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); renderGrid(); break;
       case 'fav': if (rec) toggleFav(rec); break;
       case 'shop': if (rec) openOverlay(shopSheetHtml(shopContext()), 'shop'); break;
