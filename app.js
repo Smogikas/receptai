@@ -635,7 +635,10 @@
       <h2 class="part-title">Kepimo žurnalas</h2>
       <div>
         ${rec.log.length ? `<div class="log">${rec.log.map((e) => `<article class="log-entry">
-          ${e.photos.length ? `<div class="log-photos">${e.photos.map((p) => `<a href="${esc(p.replace(/=w\d+$/, '=w2000'))}" target="_blank" rel="noopener"><img src="${esc(p.replace(/=w\d+$/, '=w600'))}" alt="${esc(rec.name + ' – ' + (e.occasion || fmtIsoDate(e.date)))}" loading="lazy"></a>`).join('')}</div>` : ''}
+          ${e.photos.length ? `<div class="log-gallery"><div class="log-photos">${e.photos.map((p, i) => `<a href="${esc(p.replace(/=w\d+$/, '=w2000'))}" target="_blank" rel="noopener"><img src="${esc(p.replace(/=w\d+$/, '=w600'))}" alt="${esc(rec.name + ' – ' + (e.occasion || fmtIsoDate(e.date)) + (e.photos.length > 1 ? `, nuotrauka ${i + 1}` : ''))}" loading="lazy"></a>`).join('')}</div>
+            ${e.photos.length > 1 ? `<span class="log-count" aria-hidden="true">1/${e.photos.length}</span>
+            <button class="log-nav prev" data-action="log-nav" data-d="-1" aria-label="Ankstesnė nuotrauka" hidden>‹</button>
+            <button class="log-nav next" data-action="log-nav" data-d="1" aria-label="Kita nuotrauka">›</button>` : ''}</div>` : ''}
           <div class="log-text"><p class="kicker">${esc(fmtIsoDate(e.date))}</p>${e.occasion ? `<h3>${esc(e.occasion)}</h3>` : ''}${e.text ? `<p>${esc(e.text)}</p>` : ''}</div>
           ${can && e.id ? `<button class="icon-btn sm" data-action="log-del" data-id="${esc(e.id)}" aria-label="Ištrinti įrašą">${ICON.trash}</button>` : ''}
         </article>`).join('')}</div>` : '<p class="hint" style="margin-top:0">Dar nė karto nekepta – arba nepažymėta.</p>'}
@@ -1225,6 +1228,10 @@
         if (f >= 0) { state.cook.idx = f; renderCook(); }
       } break;
       case 'log-open': if (rec) openLogForm(rec); break;
+      case 'log-nav': {
+        const strip = t.closest('.log-gallery').querySelector('.log-photos');
+        strip.scrollBy({ left: Number(t.dataset.d) * strip.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      } break;
       case 'note-del': case 'log-del': if (rec && confirm(a === 'note-del' ? 'Ištrinti šią pastabą?' : 'Ištrinti šį žurnalo įrašą? (Nuotraukos liks Google Drive aplanke.)')) {
         try {
           await api('deleteRow', { sheet: a === 'note-del' ? 'notes' : 'log', id: t.dataset.id });
@@ -1279,6 +1286,20 @@
       if (t.files.length > 4) toast('Bus įkeltos tik pirmos 4 nuotraukos');
     }
   });
+
+  /* log photo strip: keep the "1/2" label and arrows in step with swiping */
+  document.addEventListener('scroll', (e) => {
+    const strip = e.target;
+    if (!(strip instanceof Element) || !strip.classList.contains('log-photos')) return;
+    const g = strip.closest('.log-gallery');
+    const n = strip.children.length;
+    const i = Math.min(n - 1, Math.max(0, Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth))));
+    const c = g.querySelector('.log-count');
+    if (c) c.textContent = `${i + 1}/${n}`;
+    const prev = g.querySelector('.log-nav.prev'), next = g.querySelector('.log-nav.next');
+    if (prev) prev.hidden = i === 0;
+    if (next) next.hidden = i === n - 1;
+  }, true);
 
   document.addEventListener('input', (e) => {
     if (e.target.matches('[data-input="q"]')) { state.q = e.target.value; renderGrid(); }

@@ -390,3 +390,12 @@ body:has(.overlay) .timers { right: auto; left: 12px; }
   .actions.small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .actions.small .btn.sm { padding: 0 10px; font-size: 13px; white-space: normal; line-height: 1.2; text-align: left; justify-content: flex-start; height: 48px; }
 }
+
+/* log photo strip: counter + arrows */
+.log-gallery { position: relative; }
+.log-photos { scrollbar-width: none; }
+.log-photos::-webkit-scrollbar { display: none; }
+.log-count { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(29, 26, 23, .62); color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; }
+.log-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 20px; border: 0; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 26px; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: flex; align-items: center; justify-content: center; padding-bottom: 3px; }
+.log-nav.prev { left: 8px; }
+.log-nav.next { right: 8px; }
