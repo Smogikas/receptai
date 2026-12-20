@@ -17,14 +17,14 @@
   const PRESETS = [0.5, 1, 1.5, 2, 3];
   const COUNT_UNITS = new Set(['vnt', 'a.š.', 'v.š.']);
   const OFF_BY_DEFAULT = /\(\s*2[^)]*variantas|nebūtina/i;
-  const SECTION_ORDER = ['Pieno produktai', 'Kiaušiniai', 'Miltai ir kepimo reikmenys', 'Cukrus ir saldikliai', 'Šokoladas ir kakava',
+  const SECTION_ORDER = ['Mėsa ir paukštiena', 'Daržovės ir žalumynai', 'Pieno produktai', 'Kiaušiniai', 'Miltai ir kepimo reikmenys', 'Cukrus ir saldikliai', 'Šokoladas ir kakava',
     'Riešutai ir džiovinti vaisiai', 'Uogos ir vaisiai', 'Prieskoniai ir kvapai', 'Kita'];
   const COMBINED = '__bendras';
 
   const $app = document.getElementById('app');
   const $toast = document.getElementById('toast');
   const state = {
-    data: null, q: '', filter: '', type: '', mult: {}, kg: {}, section: {}, wake: null, wakeWanted: false,
+    data: null, q: '', filter: '', type: '', sk: '', mult: {}, kg: {}, section: {}, wake: null, wakeWanted: false,
     overlay: null, cook: null, preview: null, busy: false,
   };
 
@@ -110,6 +110,7 @@
     const s = str(input);
     return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(s) ? s : null;
   };
+  state.sk = store.get('receptai.skyrius', '');
   const getSheetId = () => store.get(KEY.sheet, null);
   const getApi = () => store.get(KEY.api, null);
 
@@ -193,6 +194,7 @@
         weight: num(r.svoris_kg),
         weightExact: /^pdf|recept/i.test(str(r.svoris_saltinis)),
         level: str(r.sudetingumas),
+        sk: str(r.skyrius) || 'Saldumynai',
         type: str(r.tipas) || 'Tortai',
         tags: str(r.zymos).split(',').map((t) => t.trim()).filter(Boolean),
         favSheet: /^(taip|1|true|yes|x)$/i.test(str(r.megstamas)),
@@ -588,10 +590,19 @@
     return bits.length ? bits.join(' · ') : r.size;
   }
   const TYPE_ORDER = ['Tortai', 'Sūrio pyragai', 'Keksiukai ir pyragaičiai', 'Glazūros'];
-  const inType = (r) => !state.type || r.type === state.type;
+  const SK_ORDER = ['Saldumynai', 'Šalti patiekalai'];
+  const inType = (r) => r.sk === state.sk && (!state.type || r.type === state.type);
   function renderHome() {
     if (!state.data) return;
-    const all = state.data.recipes;
+    const everything = state.data.recipes;
+    const skCount = new Map();
+    everything.forEach((r) => skCount.set(r.sk, (skCount.get(r.sk) || 0) + 1));
+    const sks = [...skCount.keys()].sort((a, b) => {
+      const ia = SK_ORDER.indexOf(a), ib = SK_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || collator.compare(a, b);
+    });
+    if (!skCount.has(state.sk)) state.sk = sks.includes('Saldumynai') ? 'Saldumynai' : sks[0] || '';
+    const all = everything.filter((r) => r.sk === state.sk);
     const typeCount = new Map();
     all.forEach((r) => typeCount.set(r.type, (typeCount.get(r.type) || 0) + 1));
     const types = [...typeCount.keys()].sort((a, b) => {
@@ -606,13 +617,15 @@
     if (state.filter && state.filter !== '*' && !tagCount.has(state.filter)) state.filter = '';
     const chip = (val, label) => `<button class="chip filter" data-action="filter" data-v="${esc(val)}" aria-pressed="${state.filter === val}">${label}</button>`;
     const tchip = (val, label, n) => `<button class="chip type" data-action="type" data-v="${esc(val)}" aria-pressed="${state.type === val}">${label}<span class="n">${n}</span></button>`;
-    const title = state.type === 'Tortai' ? 'Mūsų tortai' : state.type || 'Mūsų receptai';
+    const title = state.type === 'Tortai' ? 'Mūsų tortai' : state.type || (state.sk === 'Saldumynai' ? 'Mūsų saldumynai' : state.sk || 'Mūsų receptai');
+    const skchip = (v) => `<button class="chip sk" data-action="sk" data-v="${esc(v)}" aria-pressed="${state.sk === v}">${esc(v)}<span class="n">${skCount.get(v)}</span></button>`;
     $app.innerHTML = `<div class="wrap">
       <div class="home-head">
         <div><h1>${esc(title)}</h1><p>${list.length} ${plural(list.length, 'receptas', 'receptai', 'receptų')}</p></div>
         <label class="search">${ICON.search}<span class="sr-only">Ieškoti</span>
           <input type="search" data-input="q" placeholder="Ieškoti recepto ar produkto…" value="${esc(state.q)}"></label>
       </div>
+      ${sks.length > 1 ? `<div class="chips sks" role="group" aria-label="Skyrius">${sks.map(skchip).join('')}</div>` : ''}
       ${types.length > 1 ? `<div class="chips types" role="group" aria-label="Rūšis">${tchip('', 'Visi', all.length)}${types.map((t) => tchip(t, esc(t), typeCount.get(t))).join('')}</div>` : ''}
       <div class="chips filters" role="group" aria-label="Filtras">${chip('', 'Visos žymos')}${chip('*', '★ Mėgstami')}${tags.map((t) => chip(t, esc(t))).join('')}</div>
       <div class="grid" id="grid"></div>
@@ -1015,15 +1028,15 @@
         ${waitMin >= 15 ? `<p class="plan-wait">${esc(s.waitText || 'Laukti')} · ${esc(fmtDuration(waitMin))}${fmtDay(s.nextAt) !== fmtDay(s.end) ? ` (iki ${esc(fmtDay(s.nextAt).toLowerCase())} ${fmtTime(s.nextAt)})` : ` (iki ${fmtTime(s.nextAt)})`}</p>` : ''}</div></li>`;
     }).join('');
     return `${late ? '<p class="callout"><b>Nebespėsite</b> – pirmą etapą reikėtų pradėti jau praeityje. Pasirinkite vėlesnį laiką.</p>' : ''}
-      <ol class="plan">${rows}<li class="plan-day done">✓ Tortas paruoštas – ${esc(fmtDay(ready).toLowerCase())} ${fmtTime(ready)}</li></ol>
-      <p class="hint">Laikai apytiksliai. Darbai neplanuojami naktį (22–7 val.) – laukimas gali būti ilgesnis, tai tortui nepakenks. Etapus galite keisti lentelės lape „Planas“.</p>`;
+      <ol class="plan">${rows}<li class="plan-day done">✓ ${rec.sk === 'Saldumynai' ? 'Tortas' : 'Patiekalas'} paruoštas – ${esc(fmtDay(ready).toLowerCase())} ${fmtTime(ready)}</li></ol>
+      <p class="hint">Laikai apytiksliai. Darbai neplanuojami naktį (22–7 val.) – laukimas gali būti ilgesnis, tai nepakenks. Etapus galite keisti lentelės lape „Planas“.</p>`;
   }
   function openPlan(rec) {
     const ready = defaultReady(rec);
     openOverlay(`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       ${sheetHead('Kada pradėti?', `${esc(rec.name)} · iš viso ~${esc(fmtDuration(rec.totalMin))}`)}
       <div class="sheet-body">
-        <label class="field" style="margin-top:8px"><span class="label">Tortas turi būti paruoštas</span>
+        <label class="field" style="margin-top:8px"><span class="label">${rec.sk === 'Saldumynai' ? 'Tortas' : 'Patiekalas'} turi būti paruoštas</span>
           <input type="datetime-local" data-input="ready" value="${toLocalInput(ready)}"></label>
         <div id="plan-out">${planBody(rec, ready)}</div>
       </div></div>`, 'plan');
@@ -1229,6 +1242,7 @@
       } break;
       case 'slide': { const el = t.closest('[data-slides]'); if (el) { showSlide(el, Number(t.dataset.i)); startSlides(); } } break;
       case 'type': state.type = t.dataset.v; renderHome(); break;
+      case 'sk': state.sk = t.dataset.v; state.type = ''; state.filter = ''; store.set('receptai.skyrius', state.sk); renderHome(); break;
       case 'filter': state.filter = t.dataset.v; document.querySelectorAll('[data-action="filter"]').forEach((b) => b.setAttribute('aria-pressed', String(b === t))); renderGrid(); break;
       case 'fav': if (rec) toggleFav(rec); break;
       case 'shop': if (rec) openOverlay(shopSheetHtml(shopContext()), 'shop'); break;

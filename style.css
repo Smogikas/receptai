@@ -412,3 +412,10 @@ body:has(.overlay) .timers { right: auto; left: 12px; }
 
 /* links inside steps and notes */
 .step a, .callout a, .cook-step a { color: var(--accent, #8c1c2c); text-decoration: underline; overflow-wrap: anywhere; }
+
+/* v11: top-level sections (Saldumynai / Šalti patiekalai) */
+.chips.sks { margin: 10px 0 8px; gap: 8px; }
+.chip.sk { font-weight: 600; font-size: 1.02em; padding: 8px 16px; }
+.chip.sk .n { margin-left: 6px; font-weight: 400; opacity: .65; font-size: .9em; }
+.chip.sk[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+@media (max-width: 640px) { .chips.sks { flex-wrap: nowrap; overflow-x: auto; margin-left: -18px; margin-right: -18px; padding: 0 18px 2px; scrollbar-width: none; } .chips.sks::-webkit-scrollbar { display: none; } }
