@@ -251,8 +251,9 @@
       const card = num(r.kaina_su_kortele);
       if (!prices.has(name)) prices.set(name, []);
       prices.get(name).push({ shop, title: str(r.produktas) || name, size, unit: /^vnt/i.test(str(r.vienetas)) ? 'vnt' : 'g', loose: /sveriam/i.test(str(r.vienetas)),
-        price: card != null && card < full ? card : full, link: /^https:\/\//.test(str(r.nuoroda)) ? str(r.nuoroda) : '', date: str(r.data) });
+        price: card != null && card < full ? card : full, link: /^https:\/\//.test(str(r.nuoroda)) ? str(r.nuoroda) : '', date: str(r.data), out: /^neturi/i.test(str(r.pastaba)) });
     }
+    for (const [name, packs] of prices) if (packs.some((p) => !p.out)) prices.set(name, packs.filter((p) => !p.out)); // sold-out packs count only when there is nothing else
     const recipes = [...byId.values()];
     for (const rec of recipes) {
       const order = mergeOrder([...new Set(rec.ings.map((i) => i.part))], [...new Set(rec.steps.map((s) => s.part))]);
@@ -384,19 +385,24 @@
     'Cukrus': [4, 12], 'Rudasis cukrus': [4, 12], 'Miltai': [3, 8], 'Kukurūzų krakmolas': [3, 8], 'Cukraus pudra': [3, 8], 'Kakava': [2.5, 7], 'Druska': [6, 18],
     'Kepimo milteliai': [4, 12], 'Cinamonas': [2.6, 8], 'Aliejus': [4.6, 14], 'Kondensuotas pienas (saldintas)': [7, 20],
     'Virtas kondensuotas pienas (karamelė)': [7, 20], 'Medus (tamsus / grikių)': [7, 21],
+    'Aguonos': [3, 9], 'Tirpi kava': [1.5, 4], 'Maltas imbieras': [2, 6], 'Muskato riešutas': [2.2, 7], 'Kvapieji pipirai (malti)': [2, 6],
+    'Gvazdikėliai (malti)': [2.1, 6.5], 'Meduolių prieskoniai': [2, 6],
   };
   const PIECE = { // grams in one piece / leaf / tin / handful
     'Citrina|vnt': 120, 'Apelsinas|vnt': 200, 'Vanilė (pasta / ekstraktas)|vnt': 5, 'Juodas šokoladas|vnt': 100, 'Cinamonas|vnt': 3, 'Želatina|lapelis': 1.7,
     'Virtas kondensuotas pienas (karamelė)|sk.': 397, 'Virtas kondensuotas pienas (karamelė)|ind.': 397, 'Kondensuotas pienas (saldintas)|sk.': 397, 'Šaldytos avietės|sauja': 50,
+    'Laimas|vnt': 70, 'Tonka pupelės|vnt': 1.5, 'Oreo sausainiai|pak.': 154, 'Oreo sausainiai|vnt': 11, 'Bananai|vnt': 130, 'Morkos|vnt': 100, 'Rūgštūs obuoliai|vnt': 220,
+    'Braškės|pak.': 250, 'Šviežios avietės|pak.': 125, 'Damų piršteliai|vnt': 10, 'Aguonos|stiklinė': 130,
   };
   const EGG_PARTS = { 'Kiaušiniai': ['whole', 0], 'Kiaušiniai (be lukšto)': ['whole', 50], 'Kiaušiniai (tryniai)': ['yolk', 18], 'Kiaušiniai (baltymai)': ['white', 33] };
   function toGrams(item, q, unit, name) {
+    if (item === 'Kava (espresso)') return unit === 'g' || unit === 'ml' ? q * 0.2 : null; // brewed coffee → ground coffee
     if (unit === 'g' || unit === 'ml') {
       if (item !== 'Citrina' && item !== 'Apelsinas') return q;
       return q / (/žievel/i.test(name) ? 0.04 : /sul[čt]/i.test(name) && !/kubel/i.test(name) ? 0.38 : 0.65); // juice, zest or flesh → whole fruit
     }
     if (unit === 'kg' || unit === 'l') return q * 1000;
-    if (unit === 'a.š.' || unit === 'v.š.') { const g = q * (SPOON[item] || [5, 15])[unit === 'a.š.' ? 0 : 1]; return item === 'Citrina' ? g / 0.38 : g; }
+    if (unit === 'a.š.' || unit === 'v.š.') { const g = q * (SPOON[item] || [5, 15])[unit === 'a.š.' ? 0 : 1]; return item === 'Citrina' || item === 'Laimas' ? g / 0.38 : g; }
     const one = PIECE[item + '|' + unit];
     return one ? q * one : null;
   }
@@ -410,8 +416,8 @@
         if (!g.item || g.qty == null || !parts.has(g.part) || (skip && skip.has(g.item))) continue;
         const hi = (g.qtyTo != null ? g.qtyTo : g.qty) * m, mid = (g.qty * m + hi) / 2;
         const egg = EGG_PARTS[g.item];
-        if (egg && (g.unit === 'g' || (g.unit === 'vnt' && egg[0] !== 'white'))) {
-          const k = g.unit === 'vnt' ? 1 : 1 / (egg[1] || 50);
+        if (egg && (g.unit === 'g' || g.unit === 'a.š.' || (g.unit === 'vnt' && egg[0] !== 'white'))) {
+          const k = g.unit === 'vnt' ? 1 : (g.unit === 'g' ? 1 : 5) / (egg[1] || 50);
           eggs[egg[0]][0] += mid * k; eggs[egg[0]][1] += hi * k; eggs.items.add(g.item);
           continue;
         }
@@ -450,12 +456,19 @@
     walk(0, q, 0, 0, []);
     return best;
   }
-  const shopNames = () => [...new Set([...state.data.prices.values()].flat().map((p) => p.shop))].sort(collator.compare);
+  /* Everyday shops can be chosen; baking-supply shops (few products) are used only for what the everyday shops do not have. */
+  const MAIN_SHOP_MIN = 20;
+  function shopNames() {
+    const n = new Map();
+    for (const packs of state.data.prices.values()) for (const s of new Set(packs.map((p) => p.shop))) n.set(s, (n.get(s) || 0) + 1);
+    return [...n].filter(([, c]) => c >= MAIN_SHOP_MIN).map(([s]) => s).sort(collator.compare);
+  }
   function getShop() { const s = store.get(KEY.shop, ''); return s && shopNames().includes(s) ? s : ''; }
   function choose(item, q, shop) {
     const by = new Map();
     for (const p of state.data.prices.get(item)) { if (!by.has(p.shop)) by.set(p.shop, []); by.get(p.shop).push(p); }
-    if (shop) return by.has(shop) ? { ...bestPacks(by.get(shop), q), shop } : null;
+    if (shop && by.has(shop)) return { ...bestPacks(by.get(shop), q), shop };
+    if (shop && shopNames().some((s) => by.has(s))) return null;
     let best = null;
     for (const [name, packs] of by) { const b = { ...bestPacks(packs, q), shop: name }; if (!best || b.pay < best.pay - 1e-9) best = b; }
     return best;
@@ -465,7 +478,7 @@
     const all = priceNeeds(sel), buy = priceNeeds(sel, have);
     if (!all.need.size) return null;
     let used = 0, pay = 0, date = '';
-    const rows = new Map(), notIn = [];
+    const rows = new Map(), notIn = [], special = [], out = [], main = shopNames();
     for (const [item, e] of all.need) {
       const c = choose(item, e.max, shop) || choose(item, e.max, '');
       used += c.pay * e.q / c.got;
@@ -475,14 +488,16 @@
       const c = choose(item, e.max, shop);
       if (!c) { notIn.push(item); continue; }
       pay += c.pay;
+      if (!main.includes(c.shop)) special.push([item, c]);
+      if (c.picks.some(({ p }) => p.out)) out.push(item);
       rows.set(e.items.includes(item) ? item : e.items[0], c);
     }
     const byName = (a, b) => collator.compare(a, b);
-    return { used, pay, rows, date, known: all.need.size, notIn: notIn.sort(byName), unknown: [...all.unknown].sort(byName), unknownBuy: [...buy.unknown].sort(byName) };
+    return { used, pay, rows, date, known: all.need.size, special, out: out.sort(byName), notIn: notIn.sort(byName), unknown: [...all.unknown].sort(byName), unknownBuy: [...buy.unknown].sort(byName) };
   }
   const nfEur = new Intl.NumberFormat('lt-LT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const eur = (v) => nfEur.format(v) + ' €';
-  const picksText = (c) => `${c.shop} · ${c.picks[0].n ? '' : '≈ '}${eur(c.pay)} · ` + c.picks.map(({ p, n }) => (n > 1 ? n + ' × ' : '') + p.title).join(' + ');
+  const picksText = (c) => `${c.shop} · ${c.picks[0].n ? '' : '≈ '}${eur(c.pay)} · ` + c.picks.map(({ p, n }) => (n > 1 ? n + ' × ' : '') + p.title + (p.out ? ' – dabar neturi' : '')).join(' + ');
   function costLineHtml(rec) {
     const c = costs([{ rec, m: getMult(rec.id) }], getHave(rec.id), getShop());
     if (!c || c.unknown.length >= c.known) return ''; // too few prices to say anything useful
@@ -494,7 +509,7 @@
     if (!c) return '';
     const opts = ['', ...shopNames()].map((s) => {
       const x = costs(ctx.sel, have, s);
-      return `<button data-action="price-shop" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s || 'Pigiausiai')}<b>${eur(x.pay)}</b><small>${x.notIn.length ? `neturi ${x.notIn.length}` : s ? 'tik viena vieta' : 'abi parduotuvės'}</small></button>`;
+      return `<button data-action="price-shop" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s || 'Pigiausiai')}<b>${eur(x.pay)}</b><small>${x.notIn.length ? `nerasta ${x.notIn.length}` : !s ? 'kur pigiau' : x.special.length ? '+ kepimo prekės' : x.unknownBuy.length ? 'tik su kaina' : 'viskas čia'}</small></button>`;
     }).join('');
     const vague = ctx.sel.some(({ rec }) => { const on = enabledParts(rec); return rec.ings.some((g) => g.item && g.qty == null && on.has(g.part)); });
     const old = /^\d{4}-\d\d-\d\d$/.test(c.date) && Date.now() - new Date(c.date).getTime() > 21 * 864e5;
@@ -502,7 +517,9 @@
       <div class="cost-nums"><div><span>Pirkti</span><b>${eur(c.pay)}</b><small>sveikos pakuotės, be „jau turiu“</small></div>
         <div><span>Sunaudojama</span><b>${eur(c.used)}</b><small>tikroji kaina, įskaičiuota ir tai, ką turite</small></div></div>
       <div class="cost-shops" role="group" aria-label="Parduotuvė">${opts}</div>
-      ${c.notIn.length ? `<p class="hint">${esc(shop)} neturi: ${esc(c.notIn.join(', '))}.</p>` : ''}
+      ${c.notIn.length ? `<p class="hint">${esc(shop)} – nerasta: ${esc(c.notIn.join(', '))}.</p>` : ''}
+      ${c.special.length ? `<p class="hint"><b>Iš kepimo prekių parduotuvių:</b> ${esc(c.special.map(([i, x]) => `${i} (${x.shop}, ${eur(x.pay)})`).join(', '))}. Siuntimas neįskaičiuotas.</p>` : ''}
+      ${c.out.length ? `<p class="hint">Dabar išparduota (skaičiuojama paskutinė kaina): ${esc(c.out.join(', '))}.</p>` : ''}
       ${c.unknown.length ? `<p class="hint"><b>Be kainos, neįskaičiuota:</b> ${esc(c.unknown.join(', '))}.</p>` : ''}
       ${vague ? '<p class="hint">Kiekiai „šiek tiek“ ar „pagal skonį“ neįskaičiuoti.</p>' : ''}
       <p class="hint">Kainos internetu ${esc(c.date)}, su nuolaidų kortele.${old ? ' <b>Kainos senos – galėjo pasikeisti.</b>' : ''}</p>
