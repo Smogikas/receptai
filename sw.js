@@ -1,6 +1,6 @@
 /* Receptai – offline: keeps the app and cake photos on the device. */
-const CACHE = 'receptai-v13';
-const SHELL = ['./', './index.html', './style.css?v=13', './app.js?v=13', './icon.svg', './icon.png', './manifest.webmanifest'];
+const CACHE = 'receptai-v14';
+const SHELL = ['./', './index.html', './style.css?v=14', './app.js?v=14', './icon.svg', './icon.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

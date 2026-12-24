@@ -387,12 +387,16 @@
     'Virtas kondensuotas pienas (karamelė)': [7, 20], 'Medus (tamsus / grikių)': [7, 21],
     'Aguonos': [3, 9], 'Tirpi kava': [1.5, 4], 'Maltas imbieras': [2, 6], 'Muskato riešutas': [2.2, 7], 'Kvapieji pipirai (malti)': [2, 6],
     'Gvazdikėliai (malti)': [2.1, 6.5], 'Meduolių prieskoniai': [2, 6],
+    'Matcha arbata': [2, 6], 'Chia sėklos': [4, 12], 'Agavų sirupas': [7, 21], 'Juodieji pipirai': [2.3, 7], 'Mairūnas': [0.6, 2], 'Saldžioji paprika': [2.3, 7],
+    'Rūkyta paprika': [2.3, 7], 'Petražolės': [1.3, 4], 'Krapai arba svogūnų laiškai': [1.3, 4], 'Parmezanas': [2, 6], 'Džiovinti baravykai': [1.7, 5],
   };
   const PIECE = { // grams in one piece / leaf / tin / handful
     'Citrina|vnt': 120, 'Apelsinas|vnt': 200, 'Vanilė (pasta / ekstraktas)|vnt': 5, 'Juodas šokoladas|vnt': 100, 'Cinamonas|vnt': 3, 'Želatina|lapelis': 1.7,
     'Virtas kondensuotas pienas (karamelė)|sk.': 397, 'Virtas kondensuotas pienas (karamelė)|ind.': 397, 'Kondensuotas pienas (saldintas)|sk.': 397, 'Šaldytos avietės|sauja': 50,
     'Laimas|vnt': 70, 'Tonka pupelės|vnt': 1.5, 'Oreo sausainiai|pak.': 154, 'Oreo sausainiai|vnt': 11, 'Bananai|vnt': 130, 'Morkos|vnt': 100, 'Rūgštūs obuoliai|vnt': 220,
     'Braškės|pak.': 250, 'Šviežios avietės|pak.': 125, 'Damų piršteliai|vnt': 10, 'Aguonos|stiklinė': 130,
+    'Kriaušės|vnt': 180, 'Figos (džiovintos)|vnt': 20, 'Figos (šviežios)|vnt': 50, 'Migdolų ekstraktas|vnt': 0.05, 'Grietinėlės standiklis|pak.': 9,
+    'Šviežias čiobrelis|vnt': 1, 'Svogūnai|vnt': 150, 'Česnakai|skiltelės': 5, 'Lauro lapai|vnt': 0.2,
   };
   const EGG_PARTS = { 'Kiaušiniai': ['whole', 0], 'Kiaušiniai (be lukšto)': ['whole', 50], 'Kiaušiniai (tryniai)': ['yolk', 18], 'Kiaušiniai (baltymai)': ['white', 33] };
   function toGrams(item, q, unit, name) {
@@ -509,7 +513,7 @@
     if (!c) return '';
     const opts = ['', ...shopNames()].map((s) => {
       const x = costs(ctx.sel, have, s);
-      return `<button data-action="price-shop" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s || 'Pigiausiai')}<b>${eur(x.pay)}</b><small>${x.notIn.length ? `nerasta ${x.notIn.length}` : !s ? 'kur pigiau' : x.special.length ? '+ kepimo prekės' : x.unknownBuy.length ? 'tik su kaina' : 'viskas čia'}</small></button>`;
+      return `<button data-action="price-shop" data-shop="${esc(s)}" aria-pressed="${s === shop}">${esc(s || 'Pigiausiai')}<b>${eur(x.pay)}</b><small>${x.notIn.length ? `nerasta ${x.notIn.length}` : !s ? 'kur pigiau' : x.special.length ? '+ kitur' : x.unknownBuy.length ? 'tik su kaina' : 'viskas čia'}</small></button>`;
     }).join('');
     const vague = ctx.sel.some(({ rec }) => { const on = enabledParts(rec); return rec.ings.some((g) => g.item && g.qty == null && on.has(g.part)); });
     const old = /^\d{4}-\d\d-\d\d$/.test(c.date) && Date.now() - new Date(c.date).getTime() > 21 * 864e5;
@@ -518,7 +522,7 @@
         <div><span>Sunaudojama</span><b>${eur(c.used)}</b><small>tikroji kaina, įskaičiuota ir tai, ką turite</small></div></div>
       <div class="cost-shops" role="group" aria-label="Parduotuvė">${opts}</div>
       ${c.notIn.length ? `<p class="hint">${esc(shop)} – nerasta: ${esc(c.notIn.join(', '))}.</p>` : ''}
-      ${c.special.length ? `<p class="hint"><b>Iš kepimo prekių parduotuvių:</b> ${esc(c.special.map(([i, x]) => `${i} (${x.shop}, ${eur(x.pay)})`).join(', '))}. Siuntimas neįskaičiuotas.</p>` : ''}
+      ${c.special.length ? `<p class="hint"><b>Iš kitų parduotuvių:</b> ${esc(c.special.map(([i, x]) => `${i} (${x.shop}, ${eur(x.pay)})`).join(', '))}. Siuntimas neįskaičiuotas.</p>` : ''}
       ${c.out.length ? `<p class="hint">Dabar išparduota (skaičiuojama paskutinė kaina): ${esc(c.out.join(', '))}.</p>` : ''}
       ${c.unknown.length ? `<p class="hint"><b>Be kainos, neįskaičiuota:</b> ${esc(c.unknown.join(', '))}.</p>` : ''}
       ${vague ? '<p class="hint">Kiekiai „šiek tiek“ ar „pagal skonį“ neįskaičiuoti.</p>' : ''}
