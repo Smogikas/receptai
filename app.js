@@ -387,7 +387,8 @@
     'Virtas kondensuotas pienas (karamelė)': [7, 20], 'Medus (tamsus / grikių)': [7, 21],
     'Aguonos': [3, 9], 'Tirpi kava': [1.5, 4], 'Maltas imbieras': [2, 6], 'Muskato riešutas': [2.2, 7], 'Kvapieji pipirai (malti)': [2, 6],
     'Gvazdikėliai (malti)': [2.1, 6.5], 'Meduolių prieskoniai': [2, 6],
-    'Matcha arbata': [2, 6], 'Chia sėklos': [4, 12], 'Agavų sirupas': [7, 21], 'Juodieji pipirai': [2.3, 7], 'Mairūnas': [0.6, 2], 'Saldžioji paprika': [2.3, 7],
+    'Matcha arbata': [2, 6], 'Kuminas': [2.1, 6], 'Kalendra': [1.8, 5], 'Čili dribsniai': [2, 6], 'Ciberžolė': [3, 9], 'Aitrioji paprika': [2.3, 7], 'Česnakai': [3, 9], 'Imbieras (šviežias)': [2, 6],
+    'Chia sėklos': [4, 12], 'Agavų sirupas': [7, 21], 'Juodieji pipirai': [2.3, 7], 'Mairūnas': [0.6, 2], 'Saldžioji paprika': [2.3, 7],
     'Rūkyta paprika': [2.3, 7], 'Petražolės': [1.3, 4], 'Krapai arba svogūnų laiškai': [1.3, 4], 'Parmezanas': [2, 6], 'Džiovinti baravykai': [1.7, 5],
   };
   const PIECE = { // grams in one piece / leaf / tin / handful
@@ -397,6 +398,8 @@
     'Braškės|pak.': 250, 'Šviežios avietės|pak.': 125, 'Damų piršteliai|vnt': 10, 'Aguonos|stiklinė': 130,
     'Kriaušės|vnt': 180, 'Figos (džiovintos)|vnt': 20, 'Figos (šviežios)|vnt': 50, 'Migdolų ekstraktas|vnt': 0.05, 'Grietinėlės standiklis|pak.': 9,
     'Šviežias čiobrelis|vnt': 1, 'Svogūnai|vnt': 150, 'Česnakai|skiltelės': 5, 'Lauro lapai|vnt': 0.2,
+    'Miltai|stiklinė': 130, 'Miltai|stiklinės': 130, 'Cukraus pudra|stiklinė': 120, 'Kefyras|stiklinė': 200, 'Baltasis vynas (sausas)|stiklinė': 200,
+    'Raudonieji svogūnai|vnt': 120, 'Česnakai|skiltelė': 5, 'Kardamonas|vnt': 0.2, 'Gvazdikėliai|vnt': 0.1, 'Cinamono lazdelės|vnt': 3, 'Sausos mielės|pak.': 7,
   };
   const EGG_PARTS = { 'Kiaušiniai': ['whole', 0], 'Kiaušiniai (be lukšto)': ['whole', 50], 'Kiaušiniai (tryniai)': ['yolk', 18], 'Kiaušiniai (baltymai)': ['white', 33] };
   function toGrams(item, q, unit, name) {
@@ -751,7 +754,7 @@
     return bits.length ? bits.join(' · ') : r.size;
   }
   const TYPE_ORDER = ['Tortai', 'Sūrio pyragai', 'Keksiukai ir pyragaičiai', 'Glazūros'];
-  const SK_ORDER = ['Saldumynai', 'Šalti patiekalai'];
+  const SK_ORDER = ['Saldumynai', 'Karšti patiekalai', 'Šalti patiekalai'];
   const inType = (r) => r.sk === state.sk && (!state.type || r.type === state.type);
   function renderHome() {
     if (!state.data) return;
@@ -915,7 +918,7 @@
             <label class="custom-qty">kitas ×<input type="text" inputmode="decimal" autocomplete="off" min="0.1" max="20" step="0.1" data-input="mult" value="${custom ? m : ''}" placeholder="—" aria-label="Kitas daugiklis"></label>
             ${rec.weight ? `<label class="custom-qty${state.kg[id] ? ' on' : ''}">svoris<input type="text" inputmode="decimal" autocomplete="off" min="0.2" max="30" step="0.1" data-input="kg" value="${state.kg[id] || ''}" placeholder="${esc(nf.format(rec.weight))}" aria-label="Norimas torto svoris kilogramais">kg</label>` : ''}
           </div>
-          ${m !== 1 ? `<p class="scale-note">Visi kiekiai padauginti ×${fmtMult(m)}${state.kg[id] ? ` (≈ ${esc(nf.format(state.kg[id]))} kg tortas)` : ''}. Kepimo laikas, temperatūra ir aprašyme minimi kiekiai nepakeisti – didesnį tortą gali reikėti kepti ilgiau.</p>` : ''}
+          ${m !== 1 ? `<p class="scale-note">Visi kiekiai padauginti ×${fmtMult(m)}${state.kg[id] ? ` (≈ ${esc(nf.format(state.kg[id]))} kg tortas)` : ''}. Kepimo laikas, temperatūra ir aprašyme minimi kiekiai nepakeisti – didesnį ${rec.sk === 'Saldumynai' ? 'tortą' : 'kiekį'} gali reikėti kepti ilgiau.</p>` : ''}
           <div class="actions">
             <button class="btn primary" data-action="cook">${ICON.play}Gaminti žingsnis po žingsnio</button>
             <button class="btn" data-action="shop">${ICON.cart}Pirkinių sąrašas</button>
@@ -1041,7 +1044,7 @@
     const list = getList();
     const ctx = shopContext();
     $app.innerHTML = `<div class="wrap combined">
-      <div class="home-head"><div><h1>Bendras pirkinių sąrašas</h1><p>${list.length} ${plural(list.length, 'tortas', 'tortai', 'tortų')}</p></div></div>
+      <div class="home-head"><div><h1>Bendras pirkinių sąrašas</h1><p>${list.length} ${plural(list.length, 'receptas', 'receptai', 'receptų')}</p></div></div>
       ${list.length ? `<ul class="list-cakes">${list.map((x) => { const r = state.data.byId.get(x.id); return `<li><a href="#/r/${encodeURIComponent(r.id)}">${esc(r.name)}</a><span class="mchip">×${fmtMult(x.m)}</span><button class="icon-btn sm" data-action="list-remove" data-id="${esc(r.id)}" aria-label="Išimti ${esc(r.name)}">${ICON.close}</button></li>`; }).join('')}</ul>
       <div class="combined-body">${shopBodyHtml(ctx)}</div>
       <div class="actions"><button class="btn" data-action="shop-image">${ICON.image}Paveikslėlis</button><button class="btn primary" data-action="shop-share">${ICON.share}Dalintis</button><button class="btn" data-action="list-clear">Išvalyti sąrašą</button></div>`
@@ -1446,7 +1449,7 @@
         const l = getList().filter((x) => x.id !== rec.id);
         l.push({ id: rec.id, m: getMult(rec.id) });
         setList(l);
-        toast(`Pridėta į bendrą sąrašą (${l.length} ${plural(l.length, 'tortas', 'tortai', 'tortų')})`);
+        toast(`Pridėta į bendrą sąrašą (${l.length} ${plural(l.length, 'receptas', 'receptai', 'receptų')})`);
         const s = t.querySelector('span'); if (s) s.textContent = 'Bendrame sąraše ✓'; t.classList.add('on');
       } break;
       case 'list-remove': setList(getList().filter((x) => x.id !== t.dataset.id)); renderCombined(); break;
