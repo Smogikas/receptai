@@ -387,7 +387,7 @@
     'Virtas kondensuotas pienas (karamelė)': [7, 20], 'Medus (tamsus / grikių)': [7, 21],
     'Aguonos': [3, 9], 'Tirpi kava': [1.5, 4], 'Maltas imbieras': [2, 6], 'Muskato riešutas': [2.2, 7], 'Kvapieji pipirai (malti)': [2, 6],
     'Gvazdikėliai (malti)': [2.1, 6.5], 'Meduolių prieskoniai': [2, 6],
-    'Matcha arbata': [2, 6], 'Kuminas': [2.1, 6], 'Kalendra': [1.8, 5], 'Čili dribsniai': [2, 6], 'Ciberžolė': [3, 9], 'Aitrioji paprika': [2.3, 7], 'Želatina': [3.3, 10], 'Vanilinis cukrus': [4, 12], 'Česnakai': [3, 9], 'Imbieras (šviežias)': [2, 6],
+    'Matcha arbata': [2, 6], 'Kuminas': [2.1, 6], 'Kalendra': [1.8, 5], 'Čili dribsniai': [2, 6], 'Ciberžolė': [3, 9], 'Aitrioji paprika': [2.3, 7], 'Želatina': [3.3, 10], 'Pankolio sėklos': [2, 6], 'Vanilinis cukrus': [4, 12], 'Česnakai': [3, 9], 'Imbieras (šviežias)': [2, 6],
     'Chia sėklos': [4, 12], 'Agavų sirupas': [7, 21], 'Juodieji pipirai': [2.3, 7], 'Mairūnas': [0.6, 2], 'Saldžioji paprika': [2.3, 7],
     'Rūkyta paprika': [2.3, 7], 'Petražolės': [1.3, 4], 'Krapai arba svogūnų laiškai': [1.3, 4], 'Parmezanas': [2, 6], 'Džiovinti baravykai': [1.7, 5],
   };
@@ -400,7 +400,7 @@
     'Šviežias čiobrelis|vnt': 1, 'Svogūnai|vnt': 150, 'Česnakai|skiltelės': 5, 'Lauro lapai|vnt': 0.2,
     'Miltai|stiklinė': 130, 'Miltai|stiklinės': 130, 'Cukraus pudra|stiklinė': 120, 'Kefyras|stiklinė': 200, 'Baltasis vynas (sausas)|stiklinė': 200,
     'Kondensuotas pienas (saldintas)|ind.': 397, 'Cukrus|stiklinės': 170, 'Cukrus|stiklinė': 170, 'Konservuoti vaisiai|sk.': 470,
-    'Raudonieji svogūnai|vnt': 120, 'Česnakai|skiltelė': 5, 'Kardamonas|vnt': 0.2, 'Gvazdikėliai|vnt': 0.1, 'Cinamono lazdelės|vnt': 3, 'Sausos mielės|pak.': 7,
+    'Salierai (stiebai)|stiebai': 50, 'Raudonieji svogūnai|vnt': 120, 'Česnakai|skiltelė': 5, 'Kardamonas|vnt': 0.2, 'Gvazdikėliai|vnt': 0.1, 'Cinamono lazdelės|vnt': 3, 'Sausos mielės|pak.': 7,
   };
   const EGG_PARTS = { 'Kiaušiniai': ['whole', 0], 'Kiaušiniai (be lukšto)': ['whole', 50], 'Kiaušiniai (tryniai)': ['yolk', 18], 'Kiaušiniai (baltymai)': ['white', 33] };
   function toGrams(item, q, unit, name) {
