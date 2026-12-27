@@ -400,7 +400,7 @@
     'Šviežias čiobrelis|vnt': 1, 'Svogūnai|vnt': 150, 'Česnakai|skiltelės': 5, 'Lauro lapai|vnt': 0.2,
     'Miltai|stiklinė': 130, 'Miltai|stiklinės': 130, 'Cukraus pudra|stiklinė': 120, 'Kefyras|stiklinė': 200, 'Baltasis vynas (sausas)|stiklinė': 200,
     'Kondensuotas pienas (saldintas)|ind.': 397, 'Cukrus|stiklinės': 170, 'Cukrus|stiklinė': 170, 'Konservuoti vaisiai|sk.': 470,
-    'Salierai (stiebai)|stiebai': 50, 'Raudonieji svogūnai|vnt': 120, 'Česnakai|skiltelė': 5, 'Kardamonas|vnt': 0.2, 'Gvazdikėliai|vnt': 0.1, 'Cinamono lazdelės|vnt': 3, 'Sausos mielės|pak.': 7,
+    'Salierai (stiebai)|stiebai': 50, 'Razinos|sauja': 40, 'Kmynai|sauja': 10, 'Raudonieji svogūnai|vnt': 120, 'Česnakai|skiltelė': 5, 'Kardamonas|vnt': 0.2, 'Gvazdikėliai|vnt': 0.1, 'Cinamono lazdelės|vnt': 3, 'Sausos mielės|pak.': 7,
   };
   const EGG_PARTS = { 'Kiaušiniai': ['whole', 0], 'Kiaušiniai (be lukšto)': ['whole', 50], 'Kiaušiniai (tryniai)': ['yolk', 18], 'Kiaušiniai (baltymai)': ['white', 33] };
   function toGrams(item, q, unit, name) {
@@ -755,7 +755,7 @@
     return bits.length ? bits.join(' · ') : r.size;
   }
   const TYPE_ORDER = ['Tortai', 'Sūrio pyragai', 'Keksiukai ir pyragaičiai', 'Glazūros'];
-  const SK_ORDER = ['Saldumynai', 'Karšti patiekalai', 'Šalti patiekalai'];
+  const SK_ORDER = ['Saldumynai', 'Karšti patiekalai', 'Šalti patiekalai', 'Gėrimai'];
   const inType = (r) => r.sk === state.sk && (!state.type || r.type === state.type);
   function renderHome() {
     if (!state.data) return;
