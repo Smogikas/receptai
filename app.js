@@ -795,6 +795,10 @@
       <div class="chips filters" role="group" aria-label="Filtras">${chip('', 'Visos žymos')}${chip('*', '★ Mėgstami')}${tags.map((t) => chip(t, esc(t))).join('')}</div>
       <div class="grid" id="grid"></div>
     </div>`;
+    for (const row of $app.querySelectorAll('.chips')) { // keep the chosen chip visible when the row scrolls sideways
+      const on = row.querySelector('[aria-pressed="true"]');
+      if (on) { const a = row.getBoundingClientRect(), c = on.getBoundingClientRect(); if (c.right > a.right - 18) row.scrollLeft = c.left - a.left - (a.width - c.width) / 2; }
+    }
     renderGrid();
   }
   function renderGrid() {
